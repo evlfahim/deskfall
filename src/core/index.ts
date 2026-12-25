@@ -34,23 +34,7 @@ export function applyCommand(state: GameState, cmd: WindowCommand): GameState {
   return state;
 }
 
-export function snapshotLayout(windows: { id: string; x: number; y: number; width: number; height: number }[]) {
-  return windows.map((w) => ({ id: w.id, x: w.x, y: w.y, width: w.width, height: w.height }));
-}
-
-export function restoreLayout(
-  windows: { id: string; x: number; y: number; width: number; height: number }[],
-  snapshot: { id: string; x: number; y: number; width: number; height: number }[],
-) {
-  const byId = new Map(snapshot.map((s) => [s.id, s]));
-  for (const w of windows) {
-    const s = byId.get(w.id);
-    if (s) {
-      w.x = s.x; w.y = s.y; w.width = s.width; w.height = s.height;
-    }
-  }
-  return windows;
-}
 export * from "./randomizer";
 export * from "./scoring";
 export * from "./lineclear";
+export * from "./layout";
