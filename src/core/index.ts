@@ -1,5 +1,6 @@
 import type { GameConfig, GameState, WindowCommand } from './types';
 import { spawnBlock, applyPhysics } from './physics';
+import { drainCommands } from './input';
 
 export * from './types';
 export * from './physics';
@@ -18,6 +19,7 @@ export function createGame(config: GameConfig): GameState {
 }
 
 export function step(state: GameState, dt: number): GameState {
+  drainCommands(state);
   if (state.status === 'paused' || state.status === 'over') return state;
   state.ticks += 1;
   if (!state.activeBlock && state.status !== 'idle') {
@@ -38,3 +40,4 @@ export * from "./randomizer";
 export * from "./scoring";
 export * from "./lineclear";
 export * from "./layout";
+export * from "./input";
