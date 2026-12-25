@@ -7,6 +7,7 @@
  */
 import { BrowserWindow, screen } from 'electron';
 import type { GameState } from '../../core/types';
+import { reconcileLayout } from '../../core/layout';
 
 export interface OverlayHandle {
   window: BrowserWindow;
@@ -91,23 +92,13 @@ export function createOverlay(opts: { width: number; height: number }): OverlayH
   };
 }
 
-/** Sync engine windows with real BrowserWindows via the host. */
+/** Sync engine windows with real BrowserWindows via the host.
+ *  Auto-pauses the game when the desktop layout changes underneath it. */
 export function syncWindowsFromHost(
   host: { getWindows(): { id: string; x: number; y: number; width: number; height: number }[] },
   state: GameState,
-): void {
-  const real = host.getWindows();
-  const ids = new Set(real.map((w) => w.id));
-  state.windows = state.windows.filter((w) => ids.has(w.id));
-  for (const rw of real) {
-    let w = state.windows.find((w) => w.id === rw.id);
-    if (!w) {
-      w = { id: rw.id, x: rw.x, y: rw.y, width: rw.width, height: rw.height, score: 0, combo: 0, blocks: [] };
-      state.windows.push(w);
-    } else {
-      w.x = rw.x; w.y = rw.y; w.width = rw.width; w.height = rw.height;
-    }
-  }
+): boolean {
+  return reconcileLayout(state, host.getWindows());
 }
 
 export function desktopSize(): { width: number; height: number } {

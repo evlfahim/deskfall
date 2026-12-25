@@ -1,4 +1,4 @@
-import type { Rect } from './types';
+import type { Rect, WindowModel } from './types';
 
 export interface LayoutSnapshot {
   id: string;
@@ -70,4 +70,41 @@ export function interpolateLayout(
     w.height = target.from.height + (target.to.height - target.from.height) * eased;
   }
   return windows;
+}
+
+/**
+ * Reconcile engine windows with real host geometry. Returns true if the
+ * layout changed (added/removed/moved/resized). When it does, the game
+ * auto-pauses so the player is never surprised by a moving board.
+ */
+export function reconcileLayout(
+  state: { windows: WindowModel[]; status: string },
+  realWindows: ({ id: string } & Rect)[],
+): boolean {
+  const realIds = new Set(realWindows.map((w) => w.id));
+  const oldIds = new Set(state.windows.map((w) => w.id));
+  let changed = false;
+  if (realIds.size !== oldIds.size) changed = true;
+  for (const id of realIds) if (!oldIds.has(id)) changed = true;
+  for (const id of oldIds) if (!realIds.has(id)) changed = true;
+  for (const rw of realWindows) {
+    const w = state.windows.find((w) => w.id === rw.id);
+    if (!w) { changed = true; continue; }
+    if (w.x !== rw.x || w.y !== rw.y || w.width !== rw.width || w.height !== rw.height) changed = true;
+  }
+  // Apply the new geometry (preserving per-window score/combo/blocks).
+  const byId = new Map(state.windows.map((w) => [w.id, w]));
+  const next: typeof state.windows = [];
+  for (const rw of realWindows) {
+    const existing = byId.get(rw.id);
+    if (existing) {
+      existing.x = rw.x; existing.y = rw.y; existing.width = rw.width; existing.height = rw.height;
+      next.push(existing);
+    } else {
+      next.push({ id: rw.id, x: rw.x, y: rw.y, width: rw.width, height: rw.height, score: 0, combo: 0, blocks: [] });
+    }
+  }
+  state.windows = next;
+  if (changed && state.status === 'playing') state.status = 'paused';
+  return changed;
 }
