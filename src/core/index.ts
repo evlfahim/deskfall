@@ -1,6 +1,8 @@
 import type { GameConfig, GameState, WindowCommand } from './types';
+import { spawnBlock, applyPhysics } from './physics';
 
 export * from './types';
+export * from './physics';
 
 export function createGame(config: GameConfig): GameState {
   return {
@@ -16,8 +18,14 @@ export function createGame(config: GameConfig): GameState {
 }
 
 export function step(state: GameState, dt: number): GameState {
-  void dt;
+  if (state.status === 'paused' || state.status === 'over') return state;
   state.ticks += 1;
+  if (!state.activeBlock && state.status !== 'idle') {
+    if (state.ticks % Math.max(1, Math.round(state.config.spawnIntervalMs / 16)) === 0) {
+      spawnBlock(state);
+    }
+  }
+  if (state.activeBlock) applyPhysics(state, dt);
   return state;
 }
 
