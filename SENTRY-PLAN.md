@@ -33,7 +33,7 @@ The core is a standalone package `deskfall-core` exporting `createGame(config)`,
 ## Steps
 - [x] 1. Scaffold the repo: `npm init -y`, tsconfig with strict mode, vitest, `src/core` + `src/adapters` + `src/cli` folders, and a trivial passing test — verify with `npm test`.
 - [x] 2. Define core types (`WindowModel`, `Block`, `GameState`, `GameConfig`, `WindowCommand`, `WindowHost`) and an empty `createGame`/`step` pair — verify with `npx tsc --noEmit && npm test`.
-- [ ] 3. Implement the seeded RNG and 7-bag piece randomizer — verify with a test asserting all 7 pieces appear in every 7-draw window across 20 seeds (`npm test -- randomizer`).
+- [x] 3. Implement the seeded RNG and 7-bag piece randomizer — verify with a test asserting all 7 pieces appear in every 7-draw window across 20 seeds (`npm test -- randomizer`).
 - [ ] 4. Implement gravity and collision in pixel space: blocks fall, stop on window top edges and on the desktop floor — verify with a test that a dropped block rests exactly on a window's top edge (`npm test -- physics`).
 - [ ] 5. Implement catch, absorb and combo scoring with per-window capacity — verify with a test asserting the combo multiplier magnitude grows across 5 consecutive catches and resets to 1 after a miss (`npm test -- scoring`).
 - [ ] 6. Implement per-window row clears and overflow scatter, plus game-over rules — verify with a test that a full-width stack clears and awards points (`npm test -- lineclear`).
