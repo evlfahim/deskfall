@@ -53,3 +53,4 @@ export function restoreLayout(
 }
 export * from "./randomizer";
 export * from "./scoring";
+export * from "./lineclear";

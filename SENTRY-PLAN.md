@@ -36,7 +36,7 @@ The core is a standalone package `deskfall-core` exporting `createGame(config)`,
 - [x] 3. Implement the seeded RNG and 7-bag piece randomizer — verify with a test asserting all 7 pieces appear in every 7-draw window across 20 seeds (`npm test -- randomizer`).
 - [x] 4. Implement gravity and collision in pixel space: blocks fall, stop on window top edges and on the desktop floor — verify with a test that a dropped block rests exactly on a window's top edge (`npm test -- physics`).
 - [x] 5. Implement catch, absorb and combo scoring with per-window capacity — verify with a test asserting the combo multiplier magnitude grows across 5 consecutive catches and resets to 1 after a miss (`npm test -- scoring`).
-- [ ] 6. Implement per-window row clears and overflow scatter, plus game-over rules — verify with a test that a full-width stack clears and awards points (`npm test -- lineclear`).
+- [x] 6. Implement per-window row clears and overflow scatter, plus game-over rules — verify with a test that a full-width stack clears and awards points (`npm test -- lineclear`).
 - [ ] 7. Implement layout snapshot and restore with interpolation targets — verify with a round-trip test that snapshot then restore returns identical geometry for 8 windows (`npm test -- layout`).
 - [ ] 8. Implement the decoupled input layer: `applyCommand` for move/resize/rotate/pause/slam on a command queue — verify with a test that a resize command changes catch width and changes the score outcome (`npm test -- commands`).
 - [ ] 9. Implement the difficulty curve and the hold-to-slam sustained-input mechanic — verify with a multi-seed test that a single tap never triggers a slam (`npm test -- difficulty`).

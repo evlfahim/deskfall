@@ -1,4 +1,5 @@
 import type { Block, GameState } from './types';
+import { clearRows } from './lineclear';
 
 export const BASE_CATCH_POINTS = 10;
 
@@ -11,6 +12,7 @@ export function absorbBlock(state: GameState, block: Block, windowId: string | n
   if (!windowId) {
     // Miss: block landed on the desktop floor. Reset every window's combo.
     for (const w of state.windows) w.combo = 0;
+    state.status = 'over';
     return;
   }
   const w = state.windows.find((w) => w.id === windowId);
@@ -24,6 +26,7 @@ export function absorbBlock(state: GameState, block: Block, windowId: string | n
   w.score += points;
   state.score += points;
   w.blocks.push(block);
+  clearRows(state, w);
 
   if (w.blocks.length >= state.config.maxCapacity) {
     // Overflow burst: scatter all blocks onto the desktop floor.
