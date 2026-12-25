@@ -3,6 +3,18 @@ import { createGame, step, applyCommand } from '../core/index';
 import type { GameConfig, WindowCommand } from '../core/types';
 import { render } from '../adapters/headless/renderer';
 
+function fail(msg: string): never {
+  console.error(`Error: ${msg}`);
+  process.exit(2);
+}
+
+function numFlag(name: string, raw: string | undefined): number {
+  if (raw === undefined) fail(`Flag ${name} requires a value`);
+  const n = Number(raw);
+  if (!Number.isFinite(n)) fail(`Flag ${name} must be a number, got "${raw}"`);
+  return n;
+}
+
 interface Args {
   seed: number;
   ticks: number;
@@ -15,60 +27,94 @@ function parseArgs(argv: string[]): Args {
   const args: Args = { seed: 1, ticks: 600 };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]!;
-    if (a === '--seed') args.seed = Number(argv[++i]);
-    else if (a === '--ticks') args.ticks = Number(argv[++i]);
-    else if (a === '--script') args.script = argv[++i];
-    else if (a === '--width') args.width = Number(argv[++i]);
-    else if (a === '--height') args.height = Number(argv[++i]);
+    if (a === '--seed') args.seed = numFlag('--seed', argv[++i]);
+    else if (a === '--ticks') args.ticks = numFlag('--ticks', argv[++i]);
+    else if (a === '--script') {
+      const v = argv[++i];
+      if (v === undefined) fail('Flag --script requires a value');
+      args.script = v;
+    } else if (a === '--width') args.width = numFlag('--width', argv[++i]);
+    else if (a === '--height') args.height = numFlag('--height', argv[++i]);
     else if (a === '--help' || a === '-h') {
       console.log('Usage: play --seed N --ticks N [--script file] [--width N] [--height N]');
       process.exit(0);
     } else {
-      console.error(`Unknown flag: ${a}`);
-      process.exit(2);
+      fail(`Unknown flag: ${a}`);
     }
   }
+  if (!Number.isInteger(args.ticks) || args.ticks < 0) fail(`--ticks must be a non-negative integer, got ${args.ticks}`);
+  if (args.width !== undefined && (!Number.isInteger(args.width) || args.width < 1)) fail(`--width must be a positive integer, got ${args.width}`);
+  if (args.height !== undefined && (!Number.isInteger(args.height) || args.height < 1)) fail(`--height must be a positive integer, got ${args.height}`);
   return args;
 }
 
 interface ScriptLine { tick: number; cmd: WindowCommand }
 
+function numKv(kv: Record<string, string>, key: string, lineNo: number, required = false): number | undefined {
+  const raw = kv[key];
+  if (raw === undefined) {
+    if (required) fail(`Script line ${lineNo}: missing required "${key}=" value`);
+    return undefined;
+  }
+  const n = Number(raw);
+  if (!Number.isFinite(n)) fail(`Script line ${lineNo}: "${key}" must be a number, got "${raw}"`);
+  return n;
+}
+
 function parseScript(path: string): ScriptLine[] {
-  const lines = readFileSync(path, 'utf8').split(/\r?\n/);
+  let text: string;
+  try {
+    text = readFileSync(path, 'utf8');
+  } catch (err) {
+    fail(`Cannot read script file "${path}": ${(err as Error).message}`);
+  }
+  const lines = text.split(/\r?\n/);
   const out: ScriptLine[] = [];
-  for (const raw of lines) {
-    const line = raw.trim();
+  for (let idx = 0; idx < lines.length; idx++) {
+    const lineNo = idx + 1;
+    const line = lines[idx]!.trim();
     if (!line || line.startsWith('#')) continue;
     const parts = line.split(/\s+/);
     const tick = Number(parts[0]);
-    const type = parts[1]!;
+    if (!Number.isFinite(tick)) fail(`Script line ${lineNo}: tick must be a number, got "${parts[0]}"`);
+    const type = parts[1];
+    if (!type) fail(`Script line ${lineNo}: missing command`);
     const kv: Record<string, string> = {};
     for (const p of parts.slice(2)) {
       const eq = p.indexOf('=');
       if (eq > 0) kv[p.slice(0, eq)] = p.slice(eq + 1);
       else kv[p] = 'true';
     }
-    const windowId = kv['windowId'] ?? kv['id'] ?? 'w1';
+    const windowId = kv['windowId'] ?? kv['id'];
     let cmd: WindowCommand;
     switch (type) {
-      case 'move':
-        cmd = { type: 'move', windowId, dx: Number(kv['dx'] ?? 0), dy: Number(kv['dy'] ?? 0) };
+      case 'move': {
+        if (!windowId) fail(`Script line ${lineNo}: move requires windowId=`);
+        cmd = { type: 'move', windowId, dx: numKv(kv, 'dx', lineNo, true)!, dy: numKv(kv, 'dy', lineNo, true)! };
         break;
-      case 'resize':
-        cmd = {
-          type: 'resize', windowId,
-          width: kv['width'] !== undefined ? Number(kv['width']) : undefined,
-          height: kv['height'] !== undefined ? Number(kv['height']) : undefined,
-        };
+      }
+      case 'resize': {
+        if (!windowId) fail(`Script line ${lineNo}: resize requires windowId=`);
+        const width = numKv(kv, 'width', lineNo);
+        const height = numKv(kv, 'height', lineNo);
+        if (width === undefined && height === undefined) fail(`Script line ${lineNo}: resize requires width= and/or height=`);
+        cmd = { type: 'resize', windowId, width, height };
         break;
-      case 'rotate':
-        cmd = { type: 'rotate', windowId, angle: Number(kv['angle'] ?? 90) };
+      }
+      case 'rotate': {
+        if (!windowId) fail(`Script line ${lineNo}: rotate requires windowId=`);
+        cmd = { type: 'rotate', windowId, angle: numKv(kv, 'angle', lineNo, true)! };
         break;
+      }
       case 'pause': cmd = { type: 'pause' }; break;
       case 'resume': cmd = { type: 'resume' }; break;
-      case 'slam': cmd = { type: 'slam', windowId }; break;
+      case 'slam': {
+        if (!windowId) fail(`Script line ${lineNo}: slam requires windowId=`);
+        cmd = { type: 'slam', windowId };
+        break;
+      }
       case 'spawn': cmd = { type: 'spawn' }; break;
-      default: throw new Error(`Unknown script command: ${type}`);
+      default: fail(`Script line ${lineNo}: unknown command "${type}"`);
     }
     out.push({ tick, cmd });
   }
