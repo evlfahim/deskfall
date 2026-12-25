@@ -1,9 +1,11 @@
 import type { GameState, WindowCommand } from './types';
 
 import { absorbBlock } from './scoring';
+import { SLAM_HOLD_TICKS } from './difficulty';
 
 /** Apply a single command immediately (drained from the queue each tick). */
 export function executeCommand(state: GameState, cmd: WindowCommand): void {
+  if (cmd.type !== 'slam') state.slamHoldTicks = 0;
   switch (cmd.type) {
     case 'move': {
       const w = state.windows.find((w) => w.id === cmd.windowId);
@@ -32,6 +34,10 @@ export function executeCommand(state: GameState, cmd: WindowCommand): void {
       if (state.status === 'paused') state.status = 'playing';
       return;
     case 'slam': {
+      // Sustained-input mechanic: a single tap only increments the hold counter.
+      state.slamHoldTicks += 1;
+      if (state.slamHoldTicks < SLAM_HOLD_TICKS) return;
+      state.slamHoldTicks = 0;
       const block = state.activeBlock;
       if (!block) return;
       // Land on the highest window overlapping the block's x-range, else the floor.

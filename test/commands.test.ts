@@ -69,8 +69,7 @@ describe('commands', () => {
     const s = playingState();
     step(s, 16);
     expect(s.activeBlock).not.toBeNull();
-    applyCommand(s, { type: 'slam', windowId: 'w1' });
-    step(s, 16);
+    for (let i = 0; i < 20; i++) { applyCommand(s, { type: 'slam', windowId: 'w1' }); step(s, 16); }
     expect(s.windows[0]!.score).toBeGreaterThan(0);
   });
 });

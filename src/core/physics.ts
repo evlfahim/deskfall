@@ -1,6 +1,7 @@
 import type { Block, GameState } from './types';
 import { Randomizer } from './randomizer';
 import { absorbBlock } from './scoring';
+import { difficultyAt } from './difficulty';
 
 let nextBlockId = 1;
 
@@ -41,7 +42,7 @@ export function landingY(state: GameState, block: Block): { y: number; windowId:
 export function applyPhysics(state: GameState, dt: number): void {
   const block = state.activeBlock;
   if (!block) return;
-  block.y += state.config.gravity * dt;
+  block.y += difficultyAt(state).gravity * dt;
   const { y, windowId } = landingY(state, block);
   if (block.y >= y) {
     block.y = y;

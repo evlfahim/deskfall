@@ -53,6 +53,7 @@ export interface GameState {
   status: 'idle' | 'playing' | 'paused' | 'over';
   commandQueue: WindowCommand[];
   rngState: number;
+  slamHoldTicks: number;
 }
 
 export interface WindowHost {

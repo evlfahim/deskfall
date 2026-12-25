@@ -39,7 +39,7 @@ The core is a standalone package `deskfall-core` exporting `createGame(config)`,
 - [x] 6. Implement per-window row clears and overflow scatter, plus game-over rules — verify with a test that a full-width stack clears and awards points (`npm test -- lineclear`).
 - [x] 7. Implement layout snapshot and restore with interpolation targets — verify with a round-trip test that snapshot then restore returns identical geometry for 8 windows (`npm test -- layout`).
 - [x] 8. Implement the decoupled input layer: `applyCommand` for move/resize/rotate/pause/slam on a command queue — verify with a test that a resize command changes catch width and changes the score outcome (`npm test -- commands`).
-- [ ] 9. Implement the difficulty curve and the hold-to-slam sustained-input mechanic — verify with a multi-seed test that a single tap never triggers a slam (`npm test -- difficulty`).
+- [x] 9. Implement the difficulty curve and the hold-to-slam sustained-input mechanic — verify with a multi-seed test that a single tap never triggers a slam (`npm test -- difficulty`).
 - [ ] 10. Build the headless ANSI renderer and `npm run play` with `--seed`, `--ticks` and `--script` flags — verify with a scripted replay producing byte-identical output twice (`npm run play -- --seed 7 --ticks 600`).
 - [ ] 11. Add the fake `WindowHost` test adapter and wire engine + renderer + host together in a full 5-minute simulated run — verify with an integration test asserting no exceptions and a non-zero score (`npm test -- integration`).
 - [ ] 12. Build the Electron adapter: transparent click-through overlay for falling blocks plus geometry sync from real BrowserWindows — verify with a headless Electron smoke script (`npm run smoke:electron`).
