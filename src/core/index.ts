@@ -52,3 +52,4 @@ export function restoreLayout(
   return windows;
 }
 export * from "./randomizer";
+export * from "./scoring";

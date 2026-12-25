@@ -1,5 +1,6 @@
 import type { Block, GameState } from './types';
 import { Randomizer } from './randomizer';
+import { absorbBlock } from './scoring';
 
 let nextBlockId = 1;
 
@@ -46,11 +47,7 @@ export function applyPhysics(state: GameState, dt: number): void {
     block.y = y;
     block.state = 'resting';
     block.windowId = windowId;
-    if (windowId) {
-      const w = state.windows.find((w) => w.id === windowId);
-      if (w) w.blocks.push(block);
-    }
+    absorbBlock(state, block, windowId);
     state.activeBlock = null;
-    state.ticks += 0; // spawn handled by caller/step
   }
 }
