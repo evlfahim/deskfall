@@ -1,0 +1,20 @@
+{
+  "name": "deskfall",
+  "version": "0.1.0",
+  "description": "A falling-block game played on your real desktop",
+  "main": "src/core/index.ts",
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  },
+  "type": "module"
+}
