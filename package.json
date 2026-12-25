@@ -7,13 +7,15 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
-    "play": "tsx src/cli/play.ts"
+    "play": "tsx src/cli/play.ts",
+    "smoke:electron": "esbuild src/adapters/electron/smoke.ts --bundle --platform=node --external:electron --format=cjs --outfile=dist/smoke.cjs && xvfb-run -a npx electron dist/smoke.cjs --no-sandbox"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "devDependencies": {
     "@types/node": "^26.6.12",
+    "electron": "^45.8.2",
     "tsx": "^4.23.16",
     "typescript": "^7.1.2",
     "vitest": "^5.1.2"
