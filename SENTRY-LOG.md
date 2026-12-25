@@ -1,0 +1,1 @@
+- 2026-12-25 09:40 Step 1 done: Scaffolded DeskFall repo: npm package (deskfall, ESM, strict TS), tsconfig.json (strict + noUncheckedIndexedAccess), vitest installed, src/core, src/adapters, src/cli, test/ folders created, trivial smoke test passing (npm test) and npx tsc --noEmit clean.
