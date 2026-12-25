@@ -9,7 +9,7 @@ function fail(msg: string): never {
 }
 
 function numFlag(name: string, raw: string | undefined): number {
-  if (raw === undefined) fail(`Flag ${name} requires a value`);
+  if (raw === undefined || raw.trim() === '') fail(`Flag ${name} requires a value`);
   const n = Number(raw);
   if (!Number.isFinite(n)) fail(`Flag ${name} must be a number, got "${raw}"`);
   return n;
