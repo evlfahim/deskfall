@@ -45,3 +45,4 @@ export * from "./lineclear";
 export * from "./layout";
 export * from "./input";
 export * from "./difficulty";
+export * from "./persistence";
