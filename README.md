@@ -62,10 +62,36 @@ npm run smoke:electron   # headless smoke test (xvfb + electron)
 ```
 
 The overlay is a transparent, click-through, always-on-top `BrowserWindow` that
-renders the falling blocks and syncs geometry from real `BrowserWindow`s. It
+renders the falling blocks and syncs geometry from real `BrowserWindow`s.
+`src/adapters/electron/hotkeys.ts` wires global hotkeys to the engine's command
+queue (see the Electron control map below). It
 never calls `focus()` and uses `setIgnoreMouseEvents(true)`, so it never steals
 focus or blocks a click. When the desktop layout changes underneath it, the game
 auto-pauses (see `reconcileLayout` in `src/core/layout.ts`).
+
+## Electron control map
+
+The Electron overlay is a transparent, click-through, always-on-top `BrowserWindow`
+(`setIgnoreMouseEvents(true, { forward: true })`, `showInactive()`, never calls
+`focus()`), so it never steals focus and never blocks a click. Because the overlay
+cannot receive keyboard focus, input arrives via Electron's `globalShortcut`
+(`src/adapters/electron/hotkeys.ts`), which fires regardless of which window is
+focused. Each accelerator pushes a `WindowCommand` onto the engine's command queue
+via `applyCommand`; the engine drains the queue once per tick in `step()`.
+
+| Hotkey (Ctrl/Cmd+Alt+…) | Command | Effect |
+| --- | --- | --- |
+| `←` `→` `↑` `↓` | `move` | Slide the selected window (20 px per press) |
+| `[` `]` | `resize` | Shrink / grow the selected window's width (20 px per press) |
+| `R` | `rotate` | Rotate the active block 90° |
+| `Space` (hold) | `slam` | Hold-to-slam: requires `SLAM_HOLD_TICKS` (20) consecutive slam commands; key repeat emits them. A single tap never slams |
+| `P` | `pause` / `resume` | Toggle pause |
+| `Tab` | — | Cycle the selected window (move/resize/slam act on it) |
+
+The selected window is tracked by the hotkey module (`selectedId()`); it defaults
+to the first window and is cycled with `Tab`. The engine never calls `focus()`;
+the overlay is click-through; the game auto-pauses when the desktop layout changes
+underneath it (`reconcileLayout`).
 
 ## Controls (headless / scripted)
 
@@ -151,7 +177,7 @@ auto-pauses when the layout changes underneath it.
 
 ```
 src/core/        engine (types, physics, scoring, lineclear, layout, input, difficulty, persistence, randomizer)
-src/adapters/    headless (ANSI renderer), fake (test host), electron (overlay + host + smoke)
+src/adapters/    headless (ANSI renderer), fake (test host), electron (overlay + host + hotkeys + smoke)
 src/cli/         play.ts — headless CLI
 test/            vitest suite
 ```

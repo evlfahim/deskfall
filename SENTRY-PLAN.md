@@ -48,5 +48,5 @@ The core is a standalone package `deskfall-core` exporting `createGame(config)`,
 - [x] 15. Write the README: how to run headless and Electron, the control map, the scoring table, and a 'turn it into a plugin' section showing the `WindowHost` interface and manifest wiring — verify with `npm test && npx tsc --noEmit` and a check that no scratch files remain.
 - [x] 16. Validate numeric CLI flags and script commands: reject non-numeric seed/ticks/dx/dy/width/height with a clean message and non-zero exit instead of NaN propagation and raw stack traces
 - [x] 17. Validate numeric CLI flags (--seed, --ticks, --width, --height) and reject non-numeric values with a clean error and non-zero exit
-- [ ] 18. Document the Electron control map (global hotkeys, how move/resize/slam reach the engine through a click-through overlay that never takes focus) — the README currently only covers headless/scripted input
+- [x] 18. Document the Electron control map (global hotkeys, how move/resize/slam reach the engine through a click-through overlay that never takes focus) — the README currently only covers headless/scripted input
 - [ ] 19. Wrap script parsing/loading in try/catch and report unknown commands, missing files, and invalid numeric args with friendly messages instead of stack traces
